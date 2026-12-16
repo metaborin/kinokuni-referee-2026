@@ -1,16 +1,26 @@
-const id='kino26-v2'
-self.addEventListener('install',e=>e.waitUntil((async()=>{
+const id='kino26-rules-v3'
+const home=new URL('./',self.location.href).href
+const assets=['./','./icon.png','./small.png','./app.webmanifest']
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const files=await Promise.all(assets.map(async path=>{
+  const res=await fetch(new URL(path,home),{cache:'reload'})
+  if(!res.ok||path==='./'&&!(await res.clone().text()).includes('第３版'))throw Error('更新待ち')
+  return [new URL(path,home).href,res]
+ }))
  const c=await caches.open(id)
- await c.addAll(['./','./icon.png','./small.png','./app.webmanifest'])
- const res=await c.match('./')
- if(!(await res.text()).includes('kinoref26.1')) throw Error('未認証')
+ await Promise.all(files.map(([key,res])=>c.put(key,res)))
  await self.skipWaiting()
 })()))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
-self.addEventListener('fetch',e=>{
- let u=new URL(e.request.url)
- if(e.request.method!=='GET'||u.origin!==location.origin)return
- e.respondWith((async()=>{const c=await caches.open(id)
- const entry=e.request.mode==='navigate'&&(u.pathname===new URL('./',location.href).pathname||u.pathname.endsWith('/index.html'))
- return (await c.match(entry?'./':e.request,{ignoreSearch:true}))||fetch(e.request)})())
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ await caches.delete('kino26-v2')
+})()))
+self.addEventListener('fetch',event=>{
+ const u=new URL(event.request.url)
+ if(event.request.method!=='GET'||!u.href.startsWith(home))return
+ event.respondWith((async()=>{
+  const c=await caches.open(id)
+  const index=u.pathname===new URL(home).pathname||u.pathname===new URL('index.html',home).pathname
+  return await c.match(index?home:event.request,{ignoreSearch:true})||fetch(event.request)
+ })())
 })
