@@ -1,10 +1,10 @@
-const id='kino26-rules-v3'
+const id='kino26-v4'
 const home=new URL('./',self.location.href).href
 const assets=['./','./icon.png','./small.png','./app.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const files=await Promise.all(assets.map(async path=>{
   const res=await fetch(new URL(path,home),{cache:'reload'})
-  if(!res.ok||path==='./'&&!(await res.clone().text()).includes('第３版'))throw Error('更新待ち')
+  if(!res.ok||path==='./'&&!(await res.clone().text()).includes('kino26-v4'))throw Error('更新待ち')
   return [new URL(path,home).href,res]
  }))
  const c=await caches.open(id)
@@ -13,10 +13,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim()
- await caches.delete('kino26-v2')
+ await Promise.all(['kino26-v2','kino26-rules-v3'].map(n=>caches.delete(n)))
 })()))
 self.addEventListener('fetch',event=>{
  const u=new URL(event.request.url)
+ if(u.searchParams.has('version_check'))return
  if(event.request.method!=='GET'||!u.href.startsWith(home))return
  event.respondWith((async()=>{
   const c=await caches.open(id)
