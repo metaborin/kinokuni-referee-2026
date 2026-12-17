@@ -1,10 +1,10 @@
-const id='kino26-v8'
+const id='kino26-v9'
 const home=new URL('./',self.location.href).href
 const assets=['./','./icon.png','./small.png','./app.webmanifest']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const files=await Promise.all(assets.map(async path=>{
   const res=await fetch(new URL(path,home),{cache:'reload'})
-  if(!res.ok||path==='./'&&!(await res.clone().text()).includes('kino26-v8'))throw Error('更新待ち')
+  if(!res.ok||path==='./'&&!(await res.clone().text()).includes('kino26-v9'))throw Error('更新待ち')
   return [new URL(path,home).href,res]
  }))
  const c=await caches.open(id)
@@ -13,7 +13,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim()
- await Promise.all(['kino26-v7','kino26-v6','kino26-v5','kino26-v4','kino26-v2','kino26-rules-v3'].map(n=>caches.delete(n)))
+ await Promise.all(['kino26-v8','kino26-v7','kino26-v6','kino26-v5','kino26-v4','kino26-v2','kino26-rules-v3'].map(n=>caches.delete(n)))
 })()))
 self.addEventListener('fetch',event=>{
  const u=new URL(event.request.url)
